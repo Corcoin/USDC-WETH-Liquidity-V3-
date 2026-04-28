@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USDC/WETH Liquidity Dashboard</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #fff;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+.sub {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 18px;
+  margin-top: 18px;
+  border-radius: 12px;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.highlight {
+  color: #22c55e;
+  font-weight: bold;
+}
+
+.warning {
+  background: #7f1d1d;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+.range {
+  background: #0b1220;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+/* NEW BUTTONS */
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.connect {
+  background: #3b82f6;
+  color: white;
+}
+
+.add {
+  background: #22c55e;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>USDC / WETH Liquidity (V3)</h1>
+  <div class="sub">QuickSwap V3 • Managed by Gamma Strategies</div>
+
+  <!-- WALLET -->
+  <div class="card">
+    <h3>Wallet Connection</h3>
+    <button class="connect" onclick="connectWallet()">Connect MetaMask</button>
+    <p id="wallet">Not connected</p>
+  </div>
+
+  <!-- ACTION BUTTON -->
+  <div class="card">
+    <h3>Manage Liquidity</h3>
+
+    <button class="add" onclick="openPool()">
+      ➕ Add / Manage Liquidity on QuickSwap
+    </button>
+
+    <p style="font-size:12px; margin-top:10px;">
+      Pool ID:<br>
+      0x3974fbdc22741a1632e024192111107b202f214f
+    </p>
+  </div>
+
+  <!-- POOL OVERVIEW -->
+  <div class="card">
+    <h3>Pool Overview</h3>
+
+    <div class="stat"><span>Pair:</span><span>USDC / WETH</span></div>
+    <div class="stat"><span>Version:</span><span>V3 (Concentrated Liquidity)</span></div>
+    <div class="stat"><span>Fee Tier:</span><span>0.0433%</span></div>
+    <div class="stat"><span>Range Type:</span><span class="highlight">Narrow</span></div>
+    <div class="stat"><span>TVL:</span><span>$25.48K</span></div>
+    <div class="stat"><span>24h Volume:</span><span>--</span></div>
+    <div class="stat"><span>7d Volume:</span><span>--</span></div>
+    <div class="stat"><span>APR:</span><span>--%</span></div>
+  </div>
+
+  <!-- YOUR POSITION -->
+  <div class="card">
+    <h3>Your Liquidity Position</h3>
+
+    <div class="stat">
+      <span>Value:</span>
+      <span class="highlight">$0.000148</span>
+    </div>
+
+    <div class="stat">
+      <span>Status:</span>
+      <span class="highlight">In Range ✅</span>
+    </div>
+
+    <div class="stat">
+      <span>LP Tokens:</span>
+      <span>0.000000432</span>
+    </div>
+
+    <div class="stat">
+      <span>Pool Share:</span>
+      <span>0.000000582%</span>
+    </div>
+  </div>
+
+  <!-- TOKEN BREAKDOWN -->
+  <div class="card">
+    <h3>Token Breakdown</h3>
+
+    <div class="stat">
+      <span>USDC:</span>
+      <span>0.000130</span>
+    </div>
+
+    <div class="stat">
+      <span>WETH:</span>
+      <span>0.00000000806</span>
+    </div>
+  </div>
+
+  <!-- RANGE -->
+  <div class="card">
+    <h3>Price Range</h3>
+
+    <div class="stat">
+      <span>Market Price:</span>
+      <span>1 WETH = 2288 USDC</span>
+    </div>
+
+    <div class="range">
+      <div class="stat">
+        <span>Min Range:</span>
+        <span>0.00034361 USDC/WETH</span>
+      </div>
+
+      <div class="stat">
+        <span>Max Range:</span>
+        <span>0.00053565 USDC/WETH</span>
+      </div>
+
+      <div class="stat">
+        <span>Status:</span>
+        <span class="highlight">Inside Range</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EARNINGS -->
+  <div class="card">
+    <h3>Estimated Earnings</h3>
+
+    <div class="stat">
+      <span>Daily:</span>
+      <span>$0.000001 – $0.00001</span>
+    </div>
+
+    <div class="stat">
+      <span>Note:</span>
+      <span>Low activity / small position</span>
+    </div>
+  </div>
+
+  <!-- RISK -->
+  <div class="warning">
+    ⚠️ Risk Notice:<br>
+    Liquidity provision involves risk. Returns depend on trading volume and price movement.<br>
+    Positions may go out of range and stop earning fees.<br>
+    Not financial advice.
+  </div>
+
+</div>
+
+<script>
+let wallet = "";
+
+async function connectWallet() {
+  if (!window.ethereum) {
+    alert("MetaMask not installed");
+    return;
+  }
+
+  const accounts = await ethereum.request({ method: "eth_requestAccounts" });
+  wallet = accounts[0];
+
+  document.getElementById("wallet").innerText =
+    "Connected: " + wallet;
+
+  // optional signature (login proof)
+  await ethereum.request({
+    method: "personal_sign",
+    params: ["Login to Liquidity Dashboard", wallet]
+  });
+}
+
+function openPool() {
+  window.open(
+    "https://dapp.quickswap.exchange/pool/positions?version=v3&id=0x3974fbdc22741a1632e024192111107b202f214f",
+    "_blank"
+  );
+}
+</script>
+
+</body>
+</html>
